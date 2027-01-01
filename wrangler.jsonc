@@ -12,7 +12,7 @@
     "run_worker_first": ["/api/*"]
   },
   // Accounts and sessions
-  "d1_databases": [{ "binding": "DB", "database_name": "kaj", "migrations_dir": "server/migrations" }],
+  "d1_databases": [{ "binding": "DB", "database_name": "kaj", "database_id": "c79f1d4d-575c-48b2-a9e6-96f9153ef10d", "migrations_dir": "server/migrations" }],
   // Reminders, one database per user
   "durable_objects": { "bindings": [{ "name": "SPACE", "class_name": "Space" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Space"] }],
@@ -23,7 +23,7 @@
   "vars": {
     "RP_ID": "com.aldrenstudios.kaj",
     // SHA-256 of the Android signing certificates, base64url, separated by commas. See docs/RELEASE.md.
-    "ANDROID_KEYS": ""
+    "ANDROID_KEYS": "KKOB391No-rYuAQeA6UGRLRYl5a_5QZai5aeKCRF3yI"
   }
   // Secrets: PEPPER, VAPID_KEY and VAPID_CONTACT. Created by `npm run deploy`, or `npm run setup` for local development.
 }
