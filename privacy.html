@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Privacy policy | KAJ</title>
+    <meta name="description" content="What KAJ stores about you, where, and for how long." />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#e4eef4" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a1016" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icon-180.png" />
+  </head>
+  <body class="site text-page">
+    <main class="paper">
+      <a href="/">KAJ</a>
+      <h1>Privacy policy</h1>
+      <p>Last changed on 1 January 2027.</p>
+      <p>
+        KAJ is made by %VITE_MAKER%. This page says what KAJ stores about you, why, and how to get rid of it. If you have questions,
+        write to <a href="mailto:%VITE_CONTACT%">%VITE_CONTACT%</a>.
+      </p>
+
+      <h2>Without an account</h2>
+      <p>
+        Everything you write stays on your device. Nothing is sent to us, and we cannot see it. If you delete the app or clear your
+        browser, it is gone.
+      </p>
+
+      <h2>With an account</h2>
+      <p>Our server then stores what it needs to sync your devices and to send notifications to your browser:</p>
+      <ul>
+        <li>your email address, which is only used to log in. We don't send mail to it</li>
+        <li>your reminders, notes and tags, when you finished them, and your settings</li>
+        <li>for each device you are logged in on: a name such as "Chrome on Windows" or the phone's model, when it was last used, its time zone, and its address for push notifications</li>
+        <li>a hashed form of your password and recovery key. We never receive either in readable form</li>
+      </ul>
+      <p>
+        To stop people from guessing passwords we count login attempts per IP address and per account. The IP address is only stored
+        as a hash, and the counters are deleted after a day.
+      </p>
+      <p>We need this data to run the service and don't use it for anything else. KAJ has no ads, trackers or analytics.</p>
+
+      <h2>Who else is involved</h2>
+      <ul>
+        <li><strong>Cloudflare</strong> runs our servers and stores the data for us.</li>
+        <li>
+          <strong>Google</strong> delivers a push message that tells your Android phone to sync. The message is empty and doesn't
+          contain your reminders.
+        </li>
+        <li>
+          The company behind your browser (Google, Mozilla, Apple or Microsoft) delivers its notifications. They're encrypted, so
+          only your browser can read them.
+        </li>
+        <li>
+          <strong>Have I Been Pwned</strong> tells us whether a new password is in a known leak. Your device sends it the first five
+          characters of a hash of the password, which fit hundreds of other passwords too.
+        </li>
+      </ul>
+      <p>We do not sell your data or give it to anyone else.</p>
+
+      <h2>How it is protected</h2>
+      <p>
+        Data is encrypted in transit and on Cloudflare's disks. Each account has its own database. KAJ is not end-to-end encrypted:
+        our server works out when to notify your browser, so it can read your reminders. Please don't store passwords or other
+        secrets in them.
+      </p>
+
+      <h2>How long it is kept</h2>
+      <p>
+        Until you delete it. Deleting your account removes everything immediately. Cloudflare's own backups are overwritten within 30
+        days. A device you have not used for 90 days (a browser) or 400 days (the Android app) is logged out.
+      </p>
+
+      <h2>What you can do</h2>
+      <ul>
+        <li>See and change everything in the app.</li>
+        <li>Save a copy of all your data under Settings, "Save a copy".</li>
+        <li>Delete your account and all data under Settings, or <a href="/delete-account">as described here</a>.</li>
+        <li>Complain to the data protection authority where you live.</li>
+      </ul>
+
+      <h2>On your phone</h2>
+      <p>
+        The Android app needs permission to show notifications and set alarms. It asks for your fingerprint, face or PIN only if you
+        turn on the lock. Your phone checks them, and KAJ only gets a yes or no.
+      </p>
+      <p>
+        If backups are switched on in Android, they include what you wrote in KAJ. The copy that goes to your Google account is
+        encrypted with your screen lock, so Google can't read it. Without a screen lock, KAJ isn't part of that backup. If you are logged
+        in, Android also keeps a key with the backup that logs you in on your next phone. Logging out deletes that key.
+      </p>
+
+      <h2>Children</h2>
+      <p>KAJ is not made for children under 13, and we do not knowingly store data about them.</p>
+
+      <h2>Changes</h2>
+      <p>If this page changes in a way that matters, KAJ will say so before it takes effect.</p>
+    </main>
+    <script type="module" src="/src/site/pages.ts"></script>
+  </body>
+</html>
