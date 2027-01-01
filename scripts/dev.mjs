@@ -1,16 +1,25 @@
 // Starts the server and the web app
 import { spawn, spawnSync } from 'node:child_process'
-import { existsSync } from 'node:fs'
+import { existsSync, mkdirSync } from 'node:fs'
 
-const shell = process.platform === 'win32'
-if (!existsSync('.dev.vars')) spawnSync('node', ['scripts/setup.mjs'], { stdio: 'inherit' })
-spawnSync('npx', ['wrangler', 'd1', 'migrations', 'apply', 'kaj', '--local'], { stdio: 'inherit', shell })
+const wrangler = 'node_modules/wrangler/bin/wrangler.js'
 
-const jobs = [
-  spawn('npx', ['wrangler', 'dev', '--port', '8787', '--ip', '127.0.0.1'], { stdio: 'inherit', shell }),
-  spawn('npx', ['vite'], { stdio: 'inherit', shell }),
-]
-const stop = () => jobs.forEach((j) => j.kill())
+if (!existsSync('.dev.vars')) spawnSync(process.execPath, ['scripts/setup.mjs'], { stdio: 'inherit' })
+// Wrangler doesn't start without this folder. It's empty until the first build.
+mkdirSync('dist', { recursive: true })
+spawnSync(process.execPath, [wrangler, 'd1', 'migrations', 'apply', 'kaj', '--local'], { stdio: 'inherit' })
+
+const jobs = [[wrangler, 'dev', '--port', '8787', '--ip', '127.0.0.1'], ['node_modules/vite/bin/vite.js']].map((args) =>
+  spawn(process.execPath, args, { stdio: 'inherit' }),
+)
+const stop = () => {
+  for (const job of jobs) {
+    if (job.exitCode !== null) continue
+    // Wrangler starts a child process that has to be stopped too
+    if (process.platform === 'win32') spawnSync('taskkill', ['/pid', String(job.pid), '/T', '/F'], { stdio: 'ignore' })
+    else job.kill()
+  }
+}
 process.on('SIGINT', stop)
 process.on('SIGTERM', stop)
-jobs.forEach((j) => j.on('exit', stop))
+for (const job of jobs) job.on('exit', stop)
