@@ -1,0 +1,29 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "kaj",
+  "main": "server/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  // Requests for static files don't run the Worker
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*"]
+  },
+  // Accounts and sessions
+  "d1_databases": [{ "binding": "DB", "database_name": "kaj", "migrations_dir": "server/migrations" }],
+  // Reminders, one database per user
+  "durable_objects": { "bindings": [{ "name": "SPACE", "class_name": "Space" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Space"] }],
+  // Removes expired sessions and deleted accounts every night
+  "triggers": { "crons": ["17 3 * * *"] },
+  // Only log errors
+  "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false } },
+  "vars": {
+    "RP_ID": "com.aldrenstudios.kaj",
+    // SHA-256 of the Android signing certificates, base64url, separated by commas. See docs/RELEASE.md.
+    "ANDROID_KEYS": ""
+  }
+  // Secrets: PEPPER, VAPID_KEY and VAPID_CONTACT. Created by `npm run deploy`, or `npm run setup` for local development.
+}
