@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Same colours as in src/app/style.css -->
+    <color name="ground">#25160f</color>
+    <color name="sky">#e4eef4</color>
+    <color name="later">#d0e1ea</color>
+    <color name="month">#b3d7ce</color>
+    <color name="week">#a5cf72</color>
+    <color name="today">#ffc145</color>
+    <color name="now">#25160f</color>
+    <color name="later_ink">#182630</color>
+    <color name="week_ink">#19290a</color>
+    <color name="today_ink">#2a1b00</color>
+    <color name="now_ink">#fff0d8</color>
+    <color name="accent">#8a5a00</color>
+</resources>

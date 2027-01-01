@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="250dp" android:height="180dp" android:viewportWidth="250" android:viewportHeight="180">
+    <path android:fillColor="@color/later" android:pathData="M0,0H250V180H0Z" />
+    <path android:fillColor="@color/week" android:pathData="M0,37C31,37 31,32 62,32C94,32 94,38 125,38C156,38 156,34 188,34C219,34 219,39 250,39V180H0Z" />
+    <path android:fillColor="@color/today" android:pathData="M0,71C31,71 31,76 62,76C94,76 94,73 125,73C156,73 156,69 188,69C219,69 219,74 250,74V180H0Z" />
+    <path android:fillColor="@color/now" android:pathData="M0,114C31,114 31,111 62,111C94,111 94,108 125,108C156,108 156,112 188,112C219,112 219,109 250,109V180H0Z" />
+    <path android:fillColor="@color/week_ink" android:pathData="M16,52h90v5h-90z" />
+    <path android:fillColor="@color/today_ink" android:pathData="M16,90h120v6h-120z" />
+    <path android:fillColor="@color/now_ink" android:pathData="M16,132h150v8h-150z" />
+</vector>

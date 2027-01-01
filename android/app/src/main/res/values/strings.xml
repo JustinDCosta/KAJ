@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">KAJ</string>
+    <!-- Needed by Capacitor -->
+    <string name="title_activity_main">@string/app_name</string>
+    <string name="package_name" translatable="false">com.aldrenstudios.kaj</string>
+
+    <string name="done">Done</string>
+    <string name="in_an_hour">1 hour</string>
+    <string name="tomorrow">Tomorrow</string>
+    <string name="yesterday">yesterday</string>
+    <string name="any_time">any time</string>
+    <string name="last_day">last day</string>
+    <string name="by">by %1$s</string>
+    <string name="asked_later">You asked for this later</string>
+
+    <string name="channel_ring">Reminders</string>
+    <string name="channel_ring_text">Ring once.</string>
+    <string name="channel_insist">Reminders that keep ringing</string>
+    <string name="channel_insist_text">Ring again every few minutes until you deal with them.</string>
+    <string name="channel_quiet">Quiet reminders</string>
+    <string name="channel_quiet_text">Show up without a sound.</string>
+
+    <string name="test_title">This is how KAJ rings</string>
+    <string name="test_text">Reminders sound like this, even when the app is closed.</string>
+    <string name="locked_title">You have a reminder</string>
+    <string name="locked_text">Unlock your phone to see it.</string>
+    <string name="renew_title">Open KAJ once</string>
+    <string name="renew_text">You haven\'t opened KAJ for a while. Reminders will stop in three days if you don\'t open it.</string>
+
+    <string name="unlock">Unlock KAJ</string>
+    <string name="add">Remind me to…</string>
+    <string name="add_short">Remind me</string>
+    <string name="done_with">Done with %1$s</string>
+    <string name="widget_name">Next reminders</string>
+    <string name="widget_text">Shows what is due next and lets you tick it off.</string>
+    <string name="sample_now">Call the dentist</string>
+    <string name="sample_today">Water the plants</string>
+    <string name="sample_week">Library books</string>
+</resources>
