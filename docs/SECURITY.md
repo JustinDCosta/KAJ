@@ -1,7 +1,6 @@
 # Security
 
-If you find a vulnerability, please use "Report a vulnerability" in the Security tab on GitHub or write to the address in the
-privacy policy. Please don't open a public issue for it.
+If you find a vulnerability, please write to the address in the privacy policy and don't open a public issue for it.
 
 ## Passwords
 
