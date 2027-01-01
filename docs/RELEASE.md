@@ -4,13 +4,8 @@ How to put KAJ online and on Google Play.
 
 ## 1. Contact address
 
-Set `VITE_CONTACT` in `.env` to an email address that somebody reads:
-
-```
-VITE_CONTACT=me@example.org
-```
-
-It's shown in the privacy policy and on the page for deleting an account. Google requires a working address.
+`VITE_CONTACT` in `.env` is shown on the website and in the settings of the app. Google requires an address that somebody reads,
+so make sure it's still the right one.
 
 Also check `privacy.html` and `terms.html` before publishing.
 

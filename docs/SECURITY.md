@@ -1,6 +1,6 @@
 # Security
 
-If you find a vulnerability, please write to the address in the privacy policy and don't open a public issue for it.
+If you find a vulnerability, please write to justindcosta404@gmail.com and don't open a public issue for it.
 
 ## Passwords
 
