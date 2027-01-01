@@ -32,7 +32,7 @@ afterAll(async () => {
 })
 
 describe('with the app closed', () => {
-  it('rings on time, and Done needs no app', async () => {
+  it('rings on time, and Done works without opening the app', async () => {
     const page = await guest()
     await add(page, 'Call mum at 9:30')
     await until('the alarm', () => next().length)
@@ -52,7 +52,7 @@ describe('with the app closed', () => {
     expect(await home(again)).not.toContain('Call mum')
   })
 
-  it('puts things off by an hour or to tomorrow', async () => {
+  it('snoozes for an hour or until tomorrow', async () => {
     const page = await guest()
     await add(page, 'Water plants at 9:00')
     await until('the alarm', () => next().length)
@@ -69,7 +69,7 @@ describe('with the app closed', () => {
     expect(await home(await open())).toMatch(/Water plants\s+tomorrow 9 am/)
   })
 
-  it('keeps ringing until somebody answers', async () => {
+  it('keeps ringing until it is done', async () => {
     const page = await guest()
     await add(page, 'Oven off every day at 9:00', 'Keep ringing')
     await until('the alarm', () => next().length)
@@ -109,7 +109,7 @@ describe('with the app closed', () => {
     }
   })
 
-  it('keeps the same clock time after a flight', async () => {
+  it('keeps the clock time in another time zone', async () => {
     const page = await guest()
     await add(page, 'Pills every day at 9:00')
     await add(page, 'Tea every day at 10:00')
@@ -122,7 +122,7 @@ describe('with the app closed', () => {
     await until('the evening over there', () => +next()[0]! === Date.parse('2027-01-04T18:30+05:30'))
   })
 
-  it('catches up after a night switched off, once per reminder', async () => {
+  it('shows missed reminders once after the phone was off', async () => {
     const page = await guest()
     await add(page, 'Pills every day at 9:00')
     await add(page, 'Call mum at 9:30')
@@ -148,7 +148,7 @@ describe('with the app closed', () => {
 })
 
 describe('the app', () => {
-  it('notices a flight while it is open', async () => {
+  it('follows a change of the time zone while it is open', async () => {
     const page = await guest()
     await add(page, 'Pills every day at 9:00')
     await until('the alarm', () => +next()[0]! === +today(9))
@@ -161,7 +161,7 @@ describe('the app', () => {
     expect(await home(page)).toMatch(/Tea\s+8 am/)
   })
 
-  it('has a home in Android', async () => {
+  it('supports the back button, sharing and the app shortcut', async () => {
     let page = await guest()
     // Back closes pages first, then the app
     await page.getByRole('button', { name: 'Remind me to…' }).click()

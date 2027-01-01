@@ -11,7 +11,7 @@ afterAll(async () => {
 })
 
 describe.concurrent('with an account', () => {
-  it('keeps two devices the same, live', async ({ expect }) => {
+  it('syncs two devices live', async ({ expect }) => {
     const [a, b] = await Promise.all([person(browser), person(browser, { width: 1280, height: 900 })])
     const email = newEmail()
     await signUp(a.page, email)
@@ -24,7 +24,7 @@ describe.concurrent('with an account', () => {
     await Promise.all([a.context.close(), b.context.close()])
   })
 
-  it('merges what two devices did offline', async ({ expect }) => {
+  it('merges offline changes of two devices', async ({ expect }) => {
     const [a, b] = await Promise.all([person(browser), person(browser)])
     const email = newEmail()
     await signUp(a.page, email)
@@ -64,7 +64,7 @@ describe.concurrent('with an account', () => {
     await context.close()
   })
 
-  it('takes along what was written before signing up', async ({ expect }) => {
+  it('keeps reminders from before signing up', async ({ expect }) => {
     const { page, context } = await person(browser)
     await guest(page)
     await add(page, 'Return the drill tomorrow')
@@ -83,7 +83,7 @@ describe.concurrent('with an account', () => {
     await Promise.all([context.close(), other.context.close()])
   })
 
-  it('logs out cleanly, and refuses a wrong password', async ({ expect }) => {
+  it('logs out, and refuses a wrong password', async ({ expect }) => {
     const { page, context } = await person(browser)
     const email = newEmail()
     await signUp(page, email)
@@ -105,7 +105,7 @@ describe.concurrent('with an account', () => {
     await context.close()
   })
 
-  it('gets back in with the recovery key, and that key works once', async ({ expect }) => {
+  it('logs in with the recovery key, which works once', async ({ expect }) => {
     const { page, context } = await person(browser)
     const email = newEmail()
     const key = await signUp(page, email)
@@ -143,7 +143,7 @@ describe.concurrent('with an account', () => {
     await Promise.all([a.context.close(), b.context.close()])
   })
 
-  it('deletes an account for good', async ({ expect }) => {
+  it('deletes an account', async ({ expect }) => {
     const { page, context } = await person(browser)
     const email = newEmail()
     await signUp(page, email)
@@ -186,7 +186,7 @@ describe.concurrent('with an account', () => {
     await context.close()
   })
 
-  it('opens what was typed on the front page', async ({ expect }) => {
+  it('takes over the text from the landing page', async ({ expect }) => {
     const { page, context } = await person(browser, { width: 1280, height: 900 })
     await page.goto(BASE)
     await page.locator('#try').fill('Return the books in 3 days')

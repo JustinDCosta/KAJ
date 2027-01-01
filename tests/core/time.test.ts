@@ -36,7 +36,7 @@ describe('days', () => {
 })
 
 describe('time zones', () => {
-  it('round-trips every ordinary wall time', () => {
+  it('converts local times there and back', () => {
     const names = ['Europe/London', 'America/New_York', 'Asia/Dhaka', 'Asia/Kolkata', 'Australia/Lord_Howe', 'Pacific/Apia', 'America/St_Johns']
     fc.assert(
       fc.property(fc.constantFrom(...names), fc.integer({ min: 1.7e9, max: 2.2e9 }), (name, minute) => {
@@ -50,13 +50,13 @@ describe('time zones', () => {
     )
   })
 
-  it('moves a skipped time forward by the gap', () => {
+  it('moves a skipped time forward', () => {
     const z = zone('America/New_York')
     expect(z.local(z.instant('2027-03-14', '02:30'))).toEqual({ day: '2027-03-14', clock: '03:30' })
     expect(z.instant('2027-03-14', '10:00')).toBe(Date.parse('2027-03-14T14:00:00Z'))
   })
 
-  it('takes the first pass of a repeated time', () => {
+  it('uses the first one of a repeated time', () => {
     expect(zone('Europe/Berlin').instant('2027-10-31', '02:30')).toBe(Date.parse('2027-10-31T00:30:00Z'))
     expect(zone('America/New_York').instant('2027-11-07', '01:30')).toBe(Date.parse('2027-11-07T05:30:00Z'))
   })
@@ -66,7 +66,7 @@ describe('time zones', () => {
     for (let d = '2027-03-25'; d < '2027-04-02'; d = addDays(d, 1)) expect(z.local(z.instant(d, '07:00')).clock).toBe('07:00')
   })
 
-  it('travels along while the app is open', () => {
+  it('follows a change of the time zone while the app is open', () => {
     const home = process.env.TZ
     process.env.TZ = 'Europe/Paris'
     expect(zone().name).toBe('Europe/Paris')

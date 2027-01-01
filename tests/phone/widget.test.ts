@@ -55,7 +55,7 @@ it('ticks off without opening the app', async () => {
   await page.getByText('1 done today').waitFor()
 })
 
-it('opens where you tapped', async () => {
+it('opens the editor', async () => {
   await findWidget()
   await tap('Remind me to…')
   await page.getByLabel('What to remember, and when').waitFor()

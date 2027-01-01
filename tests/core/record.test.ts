@@ -13,12 +13,12 @@ const rec: fc.Arbitrary<Rec> = fc
   }))
 
 describe('merge', () => {
-  it('gives the same answer in any order', () => {
+  it('does not depend on the order', () => {
     fc.assert(fc.property(rec, rec, (a, b) => sameRec(merge(a, b), merge(b, a))))
     fc.assert(fc.property(rec, rec, rec, (a, b, c) => sameRec(merge(merge(a, b), c), merge(a, merge(b, c)))))
   })
 
-  it('does nothing the second time', () => {
+  it('changes nothing when applied twice', () => {
     fc.assert(fc.property(rec, rec, (a, b) => sameRec(merge(merge(a, b), b), merge(a, b))))
   })
 
@@ -39,7 +39,7 @@ describe('merge', () => {
   })
 })
 
-it('leaves unchanged fields alone and never writes backwards', () => {
+it('keeps the timestamp of unchanged fields and never goes back in time', () => {
   const a = create('reminder', 'r', { title: 'Milk' }, 100)
   expect(write(a, { title: 'Milk' }, 500).t.title).toBe(100)
   expect(write(a, { title: 'Bread' }, 50).t.title).toBe(101)

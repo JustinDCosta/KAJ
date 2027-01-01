@@ -29,7 +29,7 @@ async function add(page: Page, text: string): Promise<void> {
   await page.waitForFunction(() => !document.querySelector('dialog'))
 }
 
-it('signs up on the phone and in on the web', async () => {
+it('signs up on the phone and logs in on the web', async () => {
   resetClock()
   reset()
   const phone = await open()
@@ -48,7 +48,7 @@ it('signs up on the phone and in on the web', async () => {
   await expect.poll(() => list(web), { timeout: 20_000 }).toContain('Call mum')
 })
 
-it('carries Done from the notification to the web', async () => {
+it('syncs Done from the notification to the web', async () => {
   await until('the alarm', () => next().length)
   await swipeAway()
   setClock(next()[0]!)
@@ -59,7 +59,7 @@ it('carries Done from the notification to the web', async () => {
   resetClock()
 })
 
-it('hears about changes from the web without being opened', async () => {
+it('gets changes from the web while the app is closed', async () => {
   await add(web, 'Parcel every day at 23:58')
   const got = await until('the alarm', () => next()[0], 45_000)
   expect(new Date(got).toTimeString().slice(0, 5)).toBe('23:58')
@@ -73,7 +73,7 @@ it('hears about changes from the web without being opened', async () => {
   await until('it to go away', () => !notices().length, 45_000)
 })
 
-it('opens signed in on the next phone', async () => {
+it('is still logged in on a new phone', async () => {
   let phone = await open()
   await until('the key to be left with Android', () => phone.evaluate(() => localStorage.getItem('kaj.restore')))
   await swipeAway()
@@ -84,7 +84,7 @@ it('opens signed in on the next phone', async () => {
   expect(await phone.locator('.welcome').count()).toBe(0)
 })
 
-it('goes quiet when it is signed out from elsewhere', async () => {
+it('stops ringing when it is logged out from another device', async () => {
   await web.locator('.dock').getByRole('button', { name: 'Settings' }).click()
   await web.getByRole('button', { name: /Devices/ }).click()
   const devices = web.getByRole('dialog', { name: 'Devices' })

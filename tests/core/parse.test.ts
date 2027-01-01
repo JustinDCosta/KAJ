@@ -123,14 +123,14 @@ const table: [string, string, string][] = [
   ['descale kettle 30 days after done', 'Descale kettle', '30 days after you last did it.'],
 ]
 
-describe('reading what people type', () => {
+describe('parse', () => {
   it.each(table)('%s', (input, title, rule) => {
     const p = parse(input, base)
     expect([p.title, read(p)]).toEqual([title, rule])
   })
 })
 
-describe('extras', () => {
+describe('tags, alerts and marks', () => {
   it('picks up tags, alerts and notice', () => {
     expect(parse('gym 3x a week #health #Fitness', base).tags).toEqual(['health', 'fitness'])
     expect(parse('take meds at 9pm!', base)).toMatchObject({ title: 'Take meds', alert: 'insist' })
@@ -140,18 +140,18 @@ describe('extras', () => {
     expect(parse("mum's birthday 12 march 3 days before", base).rule).toMatchObject({ kind: 'yearly', lead: 4320 })
   })
 
-  it('leaves a phrase alone when asked to', () => {
+  it('ignores a phrase on request', () => {
     const p = parse('Watch Friday', { ...base, ignore: ['friday'] })
     expect(p).toMatchObject({ title: 'Watch Friday', rule: null, marks: [] })
   })
 
-  it('marks exactly what it understood', () => {
+  it('marks the matched words', () => {
     const text = 'Physio mon wed fri 7am'
     const p = parse(text, base)
     expect(p.marks.map((m) => text.slice(m.start, m.end))).toEqual(['mon wed fri', '7am'])
   })
 
-  it('reads 5/3 the American way when told to', () => {
+  it('can read 5/3 as 3 May', () => {
     expect(parse('trip 5/3', { ...base, dayFirst: false }).rule).toMatchObject({ from: '2027-05-03' })
   })
 
@@ -161,7 +161,7 @@ describe('extras', () => {
     expect(read(parse('tidy this week', at('2027-01-04', '10:00')), '2027-01-04')).toBe('Any day until Sunday.')
   })
 
-  it('never throws and never loses words, whatever is typed', () => {
+  it('does not throw or lose words for random input', () => {
     const bits = ['every', 'the', '31st', 'of', 'feb', 'at', '25', '99:99', 'and', 'by', '-', '#', '!', 'in', 'a', 'week', '12', 'mon', 'to', '0', 'x', 'না', '🌱', 'until', 'between']
     for (let i = 0; i < 4000; i++) {
       const text = Array.from({ length: 1 + (i % 7) }, (_, j) => bits[(i * 7919 + j * 104729 + ((i * j) % 13)) % bits.length]).join(' ')

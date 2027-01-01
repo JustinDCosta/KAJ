@@ -34,7 +34,7 @@ const steps = (a: { x: number; y: number }, b: { x: number; y: number }, n = 10)
   Array.from({ length: n + 1 }, (_, i) => ({ x: a.x + ((b.x - a.x) * i) / n, y: a.y + ((b.y - a.y) * i) / n }))
 
 describe.concurrent('without an account', () => {
-  it('puts what you write at the right distance', async ({ expect }) => {
+  it('puts new reminders into the right band', async ({ expect }) => {
     const { page, context } = await person(browser, { at })
     await guest(page)
     await add(page, 'Call Nadia at 20:30')
@@ -52,7 +52,7 @@ describe.concurrent('without an account', () => {
     await context.close()
   })
 
-  it('ticks off, and takes it back', async ({ expect }) => {
+  it('finishes a reminder and undoes it', async ({ expect }) => {
     const { page, context } = await person(browser, { at })
     await guest(page)
     await add(page, 'Stretch every day')
@@ -63,7 +63,7 @@ describe.concurrent('without an account', () => {
     await context.close()
   })
 
-  it('grows when the time comes', async ({ expect }) => {
+  it('moves a reminder to the front when it is due', async ({ expect }) => {
     const { page, context } = await person(browser, { at })
     await guest(page)
     await add(page, 'Take the bins out at 18:30')
@@ -100,7 +100,7 @@ describe.concurrent('without an account', () => {
     await context.close()
   })
 
-  it('can be picked up and carried to another day', async ({ expect }) => {
+  it('moves a reminder to another day by dragging', async ({ expect }) => {
     const { page, context } = await person(browser, { at, touch: true })
     await guest(page)
     await add(page, 'Fix the bike today')
@@ -146,7 +146,7 @@ describe.concurrent('without an account', () => {
     await context.close()
   })
 
-  it('edits with controls, and says back what will happen', async ({ expect }) => {
+  it('edits a schedule with the controls', async ({ expect }) => {
     const { page, context } = await person(browser, { at })
     await guest(page)
     await add(page, 'Physio mon wed fri 7am')
@@ -166,7 +166,7 @@ describe.concurrent('without an account', () => {
     await context.close()
   })
 
-  it('leaves words alone when asked to', async ({ expect }) => {
+  it('can keep a date as part of the title', async ({ expect }) => {
     const { page, context } = await person(browser, { at })
     await guest(page)
     await page.getByRole('button', { name: 'Remind me to…' }).click()
@@ -181,7 +181,7 @@ describe.concurrent('without an account', () => {
     await context.close()
   })
 
-  it('goes back with the back button and loses nothing', async ({ expect }) => {
+  it('closes the editor with the back button and keeps the draft', async ({ expect }) => {
     const { page, context } = await person(browser, { at })
     await guest(page)
     await page.getByRole('button', { name: 'Remind me to…' }).click()
@@ -196,7 +196,7 @@ describe.concurrent('without an account', () => {
     await context.close()
   })
 
-  it('finds, shows history, pauses and deletes', async ({ expect }) => {
+  it('searches, shows the history, pauses and deletes', async ({ expect }) => {
     const { page, context } = await person(browser, { at })
     await guest(page)
     await add(page, 'Gym 3 times a week #health')
@@ -225,7 +225,7 @@ describe.concurrent('without an account', () => {
     await context.close()
   })
 
-  it('works from the keyboard alone', async ({ expect }) => {
+  it('works with the keyboard only', async ({ expect }) => {
     const { page, context } = await person(browser, { at, width: 1280, height: 900 })
     await guest(page)
     await page.keyboard.press('n')

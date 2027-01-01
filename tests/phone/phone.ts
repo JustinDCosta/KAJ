@@ -22,7 +22,7 @@ export async function until<T>(what: string, look: () => T | Promise<T>, ms = 15
   for (;;) {
     const got = await look()
     if (got) return got as NonNullable<T>
-    if (Date.now() > end) throw new Error(`Waited ${ms / 1000} s in vain for ${what}`)
+    if (Date.now() > end) throw new Error(`Waited ${ms / 1000} s for ${what}`)
     await sleep(250)
   }
 }
@@ -171,7 +171,7 @@ export async function tap(what: string): Promise<void> {
   }).catch((e: Error) => {
     const path = join(tmpdir(), 'kaj-phone.png')
     picture(path)
-    throw new Error(`${e.message}. What was there instead: ${path}`)
+    throw new Error(`${e.message}. Screenshot: ${path}`)
   })
   sh(`input tap ${spot[0]} ${spot[1]}`)
 }

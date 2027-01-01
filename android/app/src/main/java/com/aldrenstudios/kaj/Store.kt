@@ -193,7 +193,7 @@ private object Safe {
         return Base64.encodeToString(cipher.iv + cipher.doFinal(text.encodeToByteArray()), Base64.NO_WRAP)
     }
 
-    /** Null if the key doesn't exist, for example after restoring a backup */
+    /** Null if the key doesn't exist, for example if the file was copied to another phone */
     fun open(sealed: String): String? = runCatching {
         val bytes = Base64.decode(sealed, Base64.NO_WRAP)
         val cipher = Cipher.getInstance(WAY).apply { init(Cipher.DECRYPT_MODE, key(), GCMParameterSpec(128, bytes, 0, 12)) }

@@ -29,13 +29,13 @@ it.each(Object.entries(promises))('%s', (text, want) => {
   expect(read(text)).toMatchObject(want)
 })
 
-it('covers every sentence on the page', () => {
+it('understands every example on the page', () => {
   const said = [...page.matchAll(/<dt>(.+?)<\/dt>|data-say>(.+?)<\/button>/g)].map((m) => m[1] ?? m[2])
   expect(said.length).toBeGreaterThan(8)
   for (const text of said) expect(Object.keys(promises)).toContain(text)
 })
 
-it('keeps the promises of the store page, within the limits of Google Play', () => {
+it('understands the examples in the store listing, and the texts fit the length limits', () => {
   const store = readFileSync('store/LISTING.md', 'utf8').replaceAll('\r', '')
   const examples = /TYPE IT AS A SENTENCE\n([\s\S]*?)\nYou can also/.exec(store)![1]!
   const said = [...examples.matchAll(/^• (.+)$/gm)].map((m) => m[1]!)

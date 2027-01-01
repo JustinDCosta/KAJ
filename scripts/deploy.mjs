@@ -23,7 +23,7 @@ const setting = (name) => new RegExp(`^${name}=(.*)$`, 'm').exec(readFileSync('.
 
 const contact = setting('VITE_CONTACT')
 if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact) || contact.endsWith('@example.com'))
-  fail('Set VITE_CONTACT in .env first. It is shown in the privacy policy, and people write to it, so use an address you read.')
+  fail('Set VITE_CONTACT in .env to your email address first. It is shown in the privacy policy.')
 
 // Database
 
@@ -52,7 +52,7 @@ async function upload() {
   // browser subscriptions.
   const list = ask(['secret', 'list', '--name', NAME])
   const isNew = list.status !== 0 && /Worker .*not found/i.test(list.stderr + list.stdout)
-  if (list.status && !isNew) fail(`Could not find out which secrets are there. Nothing was uploaded.\n${list.stderr}`)
+  if (list.status && !isNew) fail(`Could not list the secrets. Nothing was uploaded.\n${list.stderr}`)
   const known = isNew ? '' : list.stdout
   const missing = Object.entries(await makeSecrets(`mailto:${contact}`)).filter(([name]) => !known.includes(`"${name}"`))
   const folder = mkdtempSync(join(tmpdir(), 'kaj-'))
@@ -71,9 +71,9 @@ async function upload() {
 const address = await upload()
 if (address && !setting('VITE_API')) {
   writeFileSync('.env', readFileSync('.env', 'utf8').replace(/^VITE_API=.*$/m, `VITE_API=${address}`))
-  console.log(`Noted ${address} in .env. Uploading once more, now that the pages know it.`)
+  console.log(`Saved ${address} in .env. Uploading again with the new address.`)
   await upload()
 }
 console.log(`\nKAJ is at ${setting('VITE_API')}`)
 if (/"ANDROID_KEYS": ""/.test(readFileSync('wrangler.jsonc', 'utf8')))
-  console.log('ANDROID_KEYS in wrangler.jsonc is still empty. Until it is set, a new phone cannot sign in by itself. See docs/RELEASE.md.')
+  console.log('ANDROID_KEYS in wrangler.jsonc is still empty, so signing in automatically on a new phone does not work yet. See docs/RELEASE.md.')

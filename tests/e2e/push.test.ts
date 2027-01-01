@@ -54,7 +54,7 @@ async function withReminder(title: string) {
 }
 
 describe.concurrent('a browser', () => {
-  it('rings, and Done needs no page', async ({ expect }) => {
+  it('shows a notification, and Done works without opening the app', async ({ expect }) => {
     const { page, context, ring, synced, push } = await withReminder('Water the plants')
     await push(ring)
     await expect.poll(() => up(page)).toEqual(['Water the plants: Any time today'])
@@ -65,7 +65,7 @@ describe.concurrent('a browser', () => {
     await context.close()
   })
 
-  it('keeps what was pressed without a connection', async ({ expect }) => {
+  it('syncs Done later if it was pressed offline', async ({ expect }) => {
     const { page, context, ring, synced, push } = await withReminder('Call the bank')
     await push(ring)
     await expect.poll(async () => (await up(page)).length).toBe(1)
@@ -78,7 +78,7 @@ describe.concurrent('a browser', () => {
     await context.close()
   })
 
-  it('stays quiet about what was done on the phone while it slept', async ({ expect }) => {
+  it('ignores late messages about finished or deleted reminders', async ({ expect }) => {
     const { page, context, ring, synced, push } = await withReminder('Lock the shed')
     await page.getByRole('button', { name: /Done with Lock the shed|^Done$/ }).first().click()
     await page.getByText('1 done today').waitFor()
@@ -94,7 +94,7 @@ describe.concurrent('a browser', () => {
     await context.close()
   })
 
-  it('rings for guests as long as the tab is open', async ({ expect }) => {
+  it('notifies people without an account while a tab is open', async ({ expect }) => {
     const { page, context } = await person(browser, { at: new Date(2027, 0, 11, 15, 50) })
     await context.grantPermissions(['notifications'], { origin: BASE })
     await guest(page)
@@ -115,7 +115,7 @@ describe.concurrent('a browser', () => {
     await context.close()
   })
 
-  it('is not forgotten when the tab is looking through the notifications just then', async ({ expect }) => {
+  it('does not lose a notification when getNotifications() is called at the same time', async ({ expect }) => {
     const { page, context, ring, push } = await withReminder('Fold the washing')
     // The bug happens while Chrome saves the notification, so make that take longer
     const ballast = 'x'.repeat(900_000)
@@ -138,7 +138,7 @@ describe.concurrent('a browser', () => {
     await context.close()
   })
 
-  it('says so where it cannot ring', async ({ expect }) => {
+  it('shows a warning in browsers without push', async ({ expect }) => {
     const { page, context } = await person(browser)
     // Like on an iPhone before KAJ is added to the home screen
     await page.addInitScript(() => void delete (window as { PushManager?: unknown }).PushManager)

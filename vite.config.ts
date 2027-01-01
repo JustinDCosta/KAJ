@@ -54,7 +54,7 @@ function serviceWorker(): Plugin {
     async closeBundle() {
       const all = [...files.sort().map((f) => `/${f}`), '/icon.svg', '/icon-192.png', '/badge.png', '/app.webmanifest']
       // The service worker doesn't install if a single file is missing
-      for (const f of all) if (!existsSync(`dist${f}`)) throw new Error(`The service worker would ask for ${f}, which is not there`)
+      for (const f of all) if (!existsSync(`dist${f}`)) throw new Error(`The service worker needs ${f}, but it does not exist`)
       await build({
         configFile: false,
         publicDir: false,
@@ -106,7 +106,7 @@ const forAndroid = (api: string): Plugin => ({
 export default defineConfig(({ mode }) => {
   const android = mode === 'android'
   const api = loadEnv(mode, process.cwd()).VITE_API ?? ''
-  if (android && !/^https?:\/\/[^/]+$/.test(api)) throw new Error('The app needs to know its server. Set VITE_API in .env, such as https://kaj.example.workers.dev')
+  if (android && !/^https?:\/\/[^/]+$/.test(api)) throw new Error('Set VITE_API in .env to the address of the server, such as https://kaj.example.workers.dev')
   return {
     define: { 'import.meta.env.VITE_VERSION': JSON.stringify(version) },
     plugins: [react(), licences(), android ? forAndroid(api) : serviceWorker()],

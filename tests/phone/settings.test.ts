@@ -22,7 +22,7 @@ const write = async (text: string) => {
 }
 const granted = (permission: string) => sh(`dumpsys package ${APP} | grep "${permission}: granted=true" || true`) !== ''
 
-it('asks to ring when the first reminder is written, and says when it may be late', async () => {
+it('asks for the notification permission, and warns without exact alarms', async () => {
   reset({ granted: false })
   page = await open()
   await page.getByRole('button', { name: 'Try it without an account' }).click()
@@ -41,7 +41,7 @@ it('asks to ring when the first reminder is written, and says when it may be lat
   await expect.poll(() => page.getByText('This phone may ring late.').count()).toBe(0)
 })
 
-it('saves everything into a file', async () => {
+it('exports to a file', async () => {
   await page.locator('.dock').getByRole('button').last().click()
   await page.getByRole('button', { name: 'Settings' }).click()
   await page.getByRole('button', { name: /Save a copy/ }).click()
@@ -52,7 +52,7 @@ it('saves everything into a file', async () => {
   sh(`rm /sdcard/Download/${name}`)
 })
 
-it('stays shut until the phone is satisfied', async () => {
+it('stays locked until the PIN is entered', async () => {
   sh(`locksettings set-pin ${PIN}`)
   await swipeAway()
   page = await open()
@@ -70,7 +70,7 @@ it('stays shut until the phone is satisfied', async () => {
   await page.getByText('Call mum').first().waitFor()
 })
 
-it('can be reached from Quick Settings', async () => {
+it('opens from Quick Settings', async () => {
   sh(`cmd statusbar add-tile ${APP}/.AddTile`)
   // Tiles only react while the panel is open
   sh('cmd statusbar expand-settings')

@@ -81,14 +81,14 @@ describe('windows', () => {
     expect(days(r, '2027-03-02', '2027-03-04')).toEqual(['2027-02-28~2027-03-03'])
   })
 
-  it('asks for a fair share of a period that is nearly over', () => {
+  it('needs fewer days if the period is nearly over', () => {
     const r: Rule = { kind: 'perweek', every: 1, from: '2027-01-01', count: 3, start: 1, times: [] }
     const [first, second] = expand(r, '2027-01-01', '2027-01-10')
     expect(first).toMatchObject({ from: '2026-12-28', to: '2027-01-03', need: 1 })
     expect(second).toMatchObject({ from: '2027-01-04', to: '2027-01-10', need: 3 })
   })
 
-  it('never asks for more days than are left', () => {
+  it('never needs more days than are left', () => {
     fc.assert(
       fc.property(anyDay, fc.integer({ min: 1, max: 7 }), fc.integer({ min: 1, max: 7 }), (from, count, start) => {
         for (const o of expand({ kind: 'perweek', every: 1, from, count, start, times: [] }, from, addDays(from, 20))) {

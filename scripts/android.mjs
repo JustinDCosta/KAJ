@@ -37,7 +37,7 @@ const KEYS = 'android/keystore.properties'
 const keytool = process.env.JAVA_HOME ? resolve(process.env.JAVA_HOME, 'bin/keytool') : 'keytool'
 
 if (what === 'keys') {
-  if (existsSync(KEYS)) fail(`There is a key already, see ${KEYS}. Google Play accepts updates only from the same key.`)
+  if (existsSync(KEYS)) fail(`There is already a key, see ${KEYS}. Google Play only accepts updates signed with the same one.`)
   const password = randomBytes(24).toString('base64url')
   execFileSync(
     keytool,
@@ -45,7 +45,7 @@ if (what === 'keys') {
     { stdio: 'inherit', env: { ...process.env, KAJ_KEY: password } },
   )
   writeFileSync(KEYS, `storeFile=upload.jks\nstorePassword=${password}\nkeyAlias=upload\n`)
-  console.log(`Made android/upload.jks. Keep a copy of it and of ${KEYS} somewhere safe. Neither is committed.`)
+  console.log(`Created android/upload.jks. Back it up together with ${KEYS}, both are ignored by Git.`)
 } else if (what === 'debug' || what === 'shrunk') {
   web({ VITE_API: process.env.VITE_API ?? 'http://localhost:8787' })
   gradle('assembleDebug', ...(what === 'shrunk' ? ['-Pshrunk'] : []))

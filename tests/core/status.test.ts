@@ -25,7 +25,7 @@ const see = (r: Reminder, logs: Log[], now: number) => {
   return s.finished ? 'finished' : `${s.band}: ${label(r, s, now)}`
 }
 
-describe('nearness', () => {
+describe('bands', () => {
   const fri = T('2027-01-01', '18:20')
   it.each([
     ['call nadia at 20:30', 'today: 20:30'],
@@ -38,12 +38,12 @@ describe('nearness', () => {
     ['visa 3 march 2028', 'later: 3 Mar 2028'],
   ])('%s', (text, want) => expect(see(said(text, fri), [], fri)).toBe(want))
 
-  it('puts undated things last', () => {
+  it('puts reminders without a date last', () => {
     expect(see(make({ kind: 'someday', times: [] }), [], fri)).toBe('later: no date')
   })
 })
 
-describe('a repeat written down after its time', () => {
+describe('a repeating reminder created after its time', () => {
   const wrote = T('2027-01-01', '18:20')
   const r = make({ kind: 'weekdays', every: 1, from: '2027-01-01', days: [1, 3, 5], times: ['07:00'] }, { since: wrote })
   it('starts with the next one', () => {
@@ -62,7 +62,7 @@ describe('a repeat written down after its time', () => {
 
 describe('an exact time', () => {
   const r = make({ kind: 'weekdays', every: 1, from: '2027-01-01', days: [5], times: ['18:00'] })
-  it('needs you once it has passed, and stays until done', () => {
+  it('is due when the time has passed and stays until it is done', () => {
     expect(see(r, [], T('2027-01-01', '17:59'))).toBe('today: 18:00')
     expect(see(r, [], T('2027-01-01', '18:00'))).toBe('now: 18:00')
     expect(see(r, [], T('2027-01-04'))).toBe('now: 1 Jan 18:00')
@@ -87,7 +87,7 @@ describe('an exact time', () => {
 
 describe('a one-off', () => {
   const r = make({ kind: 'once', from: '2027-01-01', to: '2027-01-03', times: [] })
-  it('never vanishes on its own', () => {
+  it('stays until it is done', () => {
     expect(see(r, [], T('2027-01-03'))).toBe('today: last day')
     expect(see(r, [], T('2027-02-20'))).toBe('now: by 3 Jan')
     expect(see(r, [done(r, '2027-01-01~2027-01-03', '2027-01-02')], T('2027-01-02'))).toBe('finished')
@@ -97,18 +97,18 @@ describe('a one-off', () => {
 describe('3 days a week', () => {
   const r = make({ kind: 'perweek', every: 1, from: '2026-12-01', count: 3, start: 1, times: [] })
   const key = '2027-01-04~2027-01-10' // Monday to Sunday
-  it('moves closer as the week runs out', () => {
+  it('moves to a nearer band when few days are left', () => {
     expect(see(r, [], T('2027-01-04'))).toBe('week: 0 of 3')
     expect(see(r, [], T('2027-01-08'))).toBe('today: 0 of 3')
     expect(see(r, [done(r, key, '2027-01-04')], T('2027-01-08'))).toBe('week: 1 of 3')
     expect(see(r, [done(r, key, '2027-01-04')], T('2027-01-09'))).toBe('today: 1 of 3')
   })
-  it('counts a day once and rests after today', () => {
+  it('counts each day once', () => {
     const logs = [done(r, key, '2027-01-04'), done(r, key, '2027-01-04')]
     expect(new Set(logs.map((l) => l.id)).size).toBe(1)
     expect(see(r, [done(r, key, '2027-01-09')], T('2027-01-09'))).toBe('week: 1 of 3')
   })
-  it('closes at three and opens again next week', () => {
+  it('is finished after three days and starts again next week', () => {
     const logs = ['2027-01-04', '2027-01-05', '2027-01-06'].map((d) => done(r, key, d))
     expect(see(r, logs, T('2027-01-06'))).toBe('month: 0 of 3')
     expect(see(r, logs, T('2027-01-11'))).toBe('week: 0 of 3')
@@ -117,9 +117,9 @@ describe('3 days a week', () => {
 
 describe('after it is done', () => {
   const r = make({ kind: 'after', every: 10, unit: 'day', from: '2027-01-01', times: [] })
-  it('counts from the day it was really done', () => {
+  it('counts from the day it was done', () => {
     expect(see(r, [], T('2027-01-01'))).toBe('today: any time')
-    expect(see(r, [], T('2027-01-04'))).toBe('now: 1 Jan'.replace('1 Jan', '1 Jan'))
+    expect(see(r, [], T('2027-01-04'))).toBe('now: 1 Jan')
     const logs = [done(r, 'after:2027-01-01', '2027-01-04')]
     expect(see(r, logs, T('2027-01-04'))).toBe('month: 14 Jan')
     expect(see(r, logs, T('2027-01-14'))).toBe('today: any time')
@@ -128,7 +128,7 @@ describe('after it is done', () => {
 
 describe('snooze', () => {
   const r0 = make({ kind: 'once', from: '2027-01-01', to: '2027-01-01', times: ['18:00'] })
-  it('moves one occurrence and nothing else', () => {
+  it('only moves one occurrence', () => {
     const r = { ...r0, snooze: { key: '2027-01-01T18:00', until: T('2027-01-02', '09:00') } }
     expect(see(r, [], T('2027-01-01', '18:10'))).toBe('week: tomorrow 09:00')
     expect(see(r, [], T('2027-01-02', '09:00'))).toMatch(/^now/)
@@ -138,7 +138,7 @@ describe('snooze', () => {
 })
 
 describe('arrange', () => {
-  it('puts the latest arrival first in "now" and hides what is finished', () => {
+  it('sorts "now" by latest first and hides finished reminders', () => {
     const now = T('2027-01-05')
     const a = make({ kind: 'once', from: '2027-01-02', to: '2027-01-02', times: [] }, { id: 'a' })
     const b = make({ kind: 'once', from: '2027-01-05', to: '2027-01-05', times: ['11:00'] }, { id: 'b' })
@@ -158,7 +158,7 @@ describe('nudges', () => {
       return `${l.day.slice(5)} ${l.clock} ${n.why} ${n.level}`
     })
 
-  it('rings on the minute, then comes back', () => {
+  it('rings on time, then comes back', () => {
     const r = make({ kind: 'once', from: '2027-01-04', to: '2027-01-04', times: ['10:00'], lead: 60 })
     expect(list(r, [], T('2027-01-04', '08:00'), 20)).toEqual([
       '01-04 09:00 lead silent',
@@ -172,7 +172,7 @@ describe('nudges', () => {
     ])
   })
 
-  it('starts soft in a window and gets louder', () => {
+  it('starts silent in a window and rings on the last day', () => {
     const r = make({ kind: 'once', from: '2027-01-04', to: '2027-01-10', times: [] })
     expect(list(r, [], T('2027-01-04', '08:00'), 7)).toEqual([
       '01-04 09:00 open silent',
@@ -183,7 +183,7 @@ describe('nudges', () => {
     ])
   })
 
-  it('only speaks up about a weekly count when you fall behind', () => {
+  it('only notifies about a weekly count when it gets tight', () => {
     const r = make({ kind: 'perweek', every: 1, from: '2026-12-01', count: 3, start: 1, times: [] })
     const key = '2027-01-04~2027-01-10'
     expect(list(r, [], T('2027-01-04', '08:00'), 7).slice(0, 5)).toEqual([
@@ -197,7 +197,7 @@ describe('nudges', () => {
     expect(list(r, two, T('2027-01-05', '20:00'), 5)).toEqual(['01-10 09:00 last ring', '01-10 18:30 last ring'])
   })
 
-  it('goes quiet when done, paused or snoozed', () => {
+  it('stops when done, paused or snoozed', () => {
     const r = make({ kind: 'once', from: '2027-01-04', to: '2027-01-04', times: ['10:00'] })
     const now = T('2027-01-04', '08:00')
     expect(list(r, [done(r, '2027-01-04T10:00', '2027-01-04')], now)).toEqual([])
@@ -206,7 +206,7 @@ describe('nudges', () => {
     expect(list({ ...r, snooze: { key: '2027-01-04T10:00', until } }, [], now, 2)).toEqual(['01-04 14:00 snooze ring', '01-05 09:00 late ring'])
   })
 
-  it('stops chasing an old occurrence once the next one begins', () => {
+  it('stops for an old occurrence when the next one starts', () => {
     const r = make({ kind: 'daily', every: 1, from: '2027-01-01', times: ['08:00'] })
     expect(list(r, [], T('2027-01-04', '07:00'), 2)).toEqual([
       '01-04 08:00 time ring',
@@ -216,13 +216,13 @@ describe('nudges', () => {
     ])
   })
 
-  it('says nothing about a later one that is already done', () => {
+  it('skips a later occurrence that is already done', () => {
     const r = make({ kind: 'daily', every: 1, from: '2027-01-01', times: ['08:00'] })
     const early = [done(r, '2027-01-05T08:00', '2027-01-04')]
     expect(list(r, early, T('2027-01-04', '19:00'), 2)).toEqual(['01-06 08:00 time ring', '01-06 18:30 late ring'])
   })
 
-  it('moves its own times out of quiet hours, never yours', () => {
+  it('moves automatic times out of the quiet hours, but not exact times', () => {
     const p = { ...defaultPrefs, morning: '06:00' }
     expect(outsideQuiet('06:00', p)).toBe('07:00')
     expect(outsideQuiet('23:00', p)).toBe('07:00')
@@ -231,7 +231,7 @@ describe('nudges', () => {
     expect(list(r, [], T('2027-01-04', '20:00'), 1)[0]).toBe('01-04 23:45 time ring')
   })
 
-  it('says something useful in every notification', () => {
+  it('has a text for every notification', () => {
     const now = T('2027-01-04', '08:00')
     for (const text of ['gym 3x a week', 'rent 1-5 every month', 'bins every friday at 18:00', 'tidy this week', 'call mum tomorrow', 'filter 10 days after done']) {
       const r = said(text, now)
@@ -242,7 +242,7 @@ describe('nudges', () => {
   })
 })
 
-it('spaces window nudges sensibly at every length', () => {
+it('sends at most four notifications before the last day', () => {
   for (let n = 1; n <= 62; n++) {
     const days = windowDays(n)
     expect(days.every((d) => d >= 0 && d < n - 1)).toBe(true)

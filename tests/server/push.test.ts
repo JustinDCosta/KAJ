@@ -26,7 +26,7 @@ describe('message encryption', () => {
   })
 })
 
-it('only posts to real push services', () => {
+it('only accepts known push services', () => {
   for (const ok of [
     'https://fcm.googleapis.com/fcm/send/abc:def',
     'https://updates.push.services.mozilla.com/wpush/v2/x',

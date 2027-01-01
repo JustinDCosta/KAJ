@@ -1617,7 +1617,7 @@ input.chip {
   padding-top: 22px;
   padding-bottom: calc(18px + var(--bottom));
 }
-/* Just high enough for the last hill */
+/* Just high enough for the farthest hill */
 .welcome .sky {
   min-height: 52px;
   padding: 0;

@@ -94,7 +94,7 @@ describe('accounts', () => {
   })
 })
 
-describe('changing your mind', () => {
+describe('changing and deleting accounts', () => {
   it('a new password signs out every other device', async () => {
     const email = someone()
     const web = new Device()
@@ -161,7 +161,7 @@ describe('changing your mind', () => {
   })
 })
 
-it('finishes a deletion that broke off half-way', async () => {
+it('finishes an interrupted deletion', async () => {
   const email = someone()
   const web = new Device()
   const { key } = await web.signUp(email)
@@ -175,7 +175,7 @@ it('finishes a deletion that broke off half-way', async () => {
 })
 
 describe('limits', () => {
-  it('slows down password guessing', async () => {
+  it('limits password guessing', async () => {
     const email = someone()
     const { key } = await new Device().signUp(email)
     const ip = { 'CF-Connecting-IP': '203.0.113.9' }
@@ -203,7 +203,7 @@ describe('limits', () => {
     expect((await from('2001:db8:7:8::1')).status).toBe(401)
   })
 
-  it('turns away malformed input', async () => {
+  it('rejects malformed input', async () => {
     const web = new Device()
     await web.signUp(someone())
     const bad = [
@@ -220,7 +220,7 @@ describe('limits', () => {
     expect((await web.call('/nope')).status).toBe(404)
   })
 
-  it('never lets an answer be cached', async () => {
+  it('disables caching', async () => {
     const res = await new Device().call('/config')
     expect(res.headers.get('Cache-Control')).toBe('no-store')
     expect(new URL(HOST).protocol).toBe('https:')

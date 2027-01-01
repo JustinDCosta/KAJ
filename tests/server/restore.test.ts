@@ -89,7 +89,7 @@ async function signInWith(key: PhoneKey) {
 }
 
 describe('moving to a new phone', () => {
-  it('signs in with nothing but the key that moved along', async () => {
+  it('signs in with the key from the old phone', async () => {
     const { email, key, done } = await phoneWithKey()
     expect(done.status).toBe(200)
     const { fresh, out } = await signInWith(key)
@@ -113,13 +113,13 @@ describe('moving to a new phone', () => {
     expect((await signInWith(stranger)).out.status).toBe(401)
   })
 
-  it('dies with the sign-in it belongs to', async () => {
+  it('is deleted together with its session', async () => {
     const { phone, key } = await phoneWithKey()
     await phone.call('/auth/logout', {})
     expect((await signInWith(key)).out.status).toBe(401)
   })
 
-  it('cannot be attached to somebody else’s account', async () => {
+  it('cannot be added to another account', async () => {
     const victim = new Device('android')
     await victim.signUp(someone())
     const attacker = new Device('android')
@@ -130,7 +130,7 @@ describe('moving to a new phone', () => {
   })
 })
 
-it('cleans up what has expired', async () => {
+it('removes expired challenges', async () => {
   await env.DB.prepare('INSERT INTO challenges (id, user, expires) VALUES (?, NULL, ?)').bind('old', 1).run()
   const worker = (await import('../../server/index')).default
   await worker.scheduled({} as ScheduledController, env as never)

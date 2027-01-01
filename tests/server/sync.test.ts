@@ -57,7 +57,7 @@ afterEach(() => {
 })
 
 describe('sync', () => {
-  it('carries a reminder from one device to another', async () => {
+  it('syncs a reminder to another device', async () => {
     const { web, phone } = await pair()
     const milk = reminder('Milk', { kind: 'someday', times: [] })
     await web.sync([milk])
@@ -79,7 +79,7 @@ describe('sync', () => {
     }
   })
 
-  it('does not let a fast clock win for ever', async () => {
+  it('handles a device with a fast clock', async () => {
     const { web, phone } = await pair()
     const base = reminder('Milk', { kind: 'someday', times: [] }, {}, Date.now() - 10_000)
     await web.sync([write(base, { title: 'From the future' }, Date.now() + 9 * HOUR)])
@@ -89,7 +89,7 @@ describe('sync', () => {
     expect(toReminder((await web.sync()).changes.at(-1)!).title).toBe('Fixed')
   })
 
-  it('deletes for good, text included', async () => {
+  it('removes the text of deleted reminders', async () => {
     const { web, phone } = await pair()
     const r = reminder('Something private', { kind: 'someday', times: [] }, {}, Date.now() - 1000)
     await web.sync([r])
@@ -111,7 +111,7 @@ describe('sync', () => {
     expect(new Set([...first.changes, ...second.changes].map((r) => r.id)).size).toBe(1350)
   })
 
-  it('never mixes people up', async () => {
+  it('keeps users apart', async () => {
     const a = await pair()
     const b = await pair()
     const r = reminder('Mine', { kind: 'someday', times: [] })
@@ -130,12 +130,12 @@ describe('sync', () => {
   })
 })
 
-describe('the phone in the background', () => {
+describe('background sync of the phone', () => {
   const fetchAll = (d: Device, acts: object[] = [], cursor = 0) =>
     d.json<{ plan: DevicePlan; changes: Rec[]; cursor: number }>('/device', { acts, tz: TZ, h12: false, cursor })
   const ask = async (d: Device, acts: object[] = []) => (await fetchAll(d, acts)).plan
 
-  it('brings the news along, so the app opens up to date', async () => {
+  it('returns the changes for the app', async () => {
     const { web, phone } = await pair()
     await web.sync([reminder('Milk', daily('09:00'))])
     const first = await fetchAll(phone)
@@ -146,7 +146,7 @@ describe('the phone in the background', () => {
     expect(second.cursor).toBeGreaterThan(first.cursor)
   })
 
-  it('says which notifications may stay up', async () => {
+  it('lists the notifications that are still valid', async () => {
     const { web, phone } = await pair()
     const pills = reminder('Pills', daily('09:00'))
     const gym = reminder('Gym', { kind: 'perweek', every: 1, from: '2027-01-04', count: 3, start: 1, times: [] })
@@ -160,7 +160,7 @@ describe('the phone in the background', () => {
     expect((await ask(phone)).open).toEqual([pillsNow])
   })
 
-  it('gets finished text for every coming moment', async () => {
+  it('plans the notifications with their texts', async () => {
     const { web, phone } = await pair()
     await web.sync([reminder('Pills', daily('09:00', '21:00'), { alert: 'insist' })])
     const plan = await ask(phone)
@@ -171,7 +171,7 @@ describe('the phone in the background', () => {
     expect(plan.widget).toMatchObject([{ title: 'Pills', clock: '09:00', by: false, due: T('2027-01-04', '09:00') }])
   })
 
-  it('can finish and snooze without the app, and only once', async () => {
+  it('finishes and snoozes, and ignores repeated actions', async () => {
     const { web, phone } = await pair()
     const pills = reminder('Pills', daily('07:30'))
     await web.sync([pills])
@@ -187,7 +187,7 @@ describe('the phone in the background', () => {
     expect((await web.sync()).changes.find((r) => r.type === 'log')?.v.deleted).toBe(true)
   })
 
-  it('is woken when something changes elsewhere, with nothing readable', async () => {
+  it('gets an empty push after a change on another device', async () => {
     const { web, phone } = await pair()
     await phone.call('/push', { endpoint: `${ENDPOINT}phone`, p256dh: null, auth: null, tz: TZ, h12: false })
     await web.sync([reminder('Dentist', daily('15:00'))])
@@ -220,7 +220,7 @@ describe('browser push', () => {
     expect(await alarm()).toBe(T('2027-01-04', '18:30'))
   })
 
-  it('knows what still needs saying, for a browser that hears late', async () => {
+  it('tells browsers whether a late message still matters', async () => {
     const { web, phone } = await pair()
     await subscribe(web)
     const bins = reminder('Bins', { kind: 'once', from: '2027-01-04', to: '2027-01-04', times: ['15:00'] })
@@ -238,7 +238,7 @@ describe('browser push', () => {
     expect(await open(plan.open.find((g) => g.startsWith(gym.id))!)).toBe(false)
   })
 
-  it('stays silent once it is done', async () => {
+  it('sends nothing when it is done', async () => {
     const { web, space } = await pair()
     await subscribe(web)
     const r = reminder('Dentist', { kind: 'once', from: '2027-01-04', to: '2027-01-04', times: ['15:00'] })
@@ -249,7 +249,7 @@ describe('browser push', () => {
     expect(pushes).toEqual([])
   })
 
-  it('keeps ringing when asked to, six times at most', async () => {
+  it('keeps ringing six times at most', async () => {
     const { web, space } = await pair()
     await subscribe(web)
     await web.sync([reminder('Oven', { kind: 'once', from: '2027-01-04', to: '2027-01-04', times: ['15:00'] }, { alert: 'insist' })])
@@ -260,7 +260,7 @@ describe('browser push', () => {
     expect(pushes).toHaveLength(6)
   })
 
-  it('forgets a browser that is gone', async () => {
+  it('removes expired subscriptions', async () => {
     const { web, space } = await pair()
     await subscribe(web)
     await web.sync([reminder('Dentist', daily('15:00'))])
@@ -271,19 +271,19 @@ describe('browser push', () => {
     expect(await runInDurableObject(space, (_, state) => state.storage.getAlarm())).toBeNull()
   })
 
-  it('refuses to post anywhere but a push service', async () => {
+  it('rejects addresses outside the known push services', async () => {
     const { web } = await pair()
     const res = await web.call('/push', { endpoint: 'https://internal.example/x', ...KEYS, tz: TZ, h12: false })
     expect(res.status).toBe(400)
   })
 
-  it('refuses a time zone it does not know', async () => {
+  it('rejects an unknown time zone', async () => {
     const { web, phone } = await pair()
     expect((await web.call('/push', { endpoint: ENDPOINT, ...KEYS, tz: 'Mars/Base', h12: false })).status).toBe(400)
     expect((await phone.call('/device', { acts: [], tz: 'Mars/Base', h12: false, cursor: 0 })).status).toBe(400)
   })
 
-  it('stops ringing in a browser nobody used for months', async () => {
+  it('stops sending to a browser that was not used for months', async () => {
     const { web, space } = await pair()
     await subscribe(web)
     await web.sync([reminder('Dentist', daily('15:00'))])
@@ -295,7 +295,7 @@ describe('browser push', () => {
     expect((await web.call('/me')).status).toBe(401)
   })
 
-  it('stops ringing on a device that signed out', async () => {
+  it('stops sending to a device that logged out', async () => {
     const { web, space } = await pair()
     await subscribe(web)
     await web.sync([reminder('Dentist', daily('15:00'))])
@@ -305,7 +305,7 @@ describe('browser push', () => {
 })
 
 describe('live updates', () => {
-  it('tells other open devices, and only with a fresh ticket', async () => {
+  it('notifies other open devices and needs a valid ticket', async () => {
     const { web, phone } = await pair()
     const { ticket } = await phone.json<{ ticket: string }>('/live', {})
     const open = await phone.call(`/live?ticket=${ticket}`, undefined, { headers: { Upgrade: 'websocket' } })

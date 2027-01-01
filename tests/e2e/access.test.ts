@@ -38,7 +38,7 @@ describe.concurrent.each(['light', 'dark'])('%s', (theme) => {
     return p
   }
 
-  it('home and writing', async ({ expect }) => {
+  it('home screen and editor', async ({ expect }) => {
     const { page, context } = await start()
     await seed(page, BASE, LIFE)
     await scan(page, 'home', expect)
@@ -80,7 +80,7 @@ describe.concurrent.each(['light', 'dark'])('%s', (theme) => {
     await context.close()
   })
 
-  it('getting in, and the website', async ({ expect }) => {
+  it('login and website', async ({ expect }) => {
     const { page, context } = await start()
     await page.goto(`${BASE}/app`)
     await scan(page, 'welcome', expect)
