@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Same as transfer.xml, for Android 11 and older -->
+<full-backup-content>
+    <include domain="root" path="app_webview/Default/IndexedDB" requireFlags="clientSideEncryption" />
+</full-backup-content>

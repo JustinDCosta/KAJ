@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="sky">#0a1016</color>
+    <color name="later">#101a23</color>
+    <color name="month">#11292a</color>
+    <color name="week">#20361a</color>
+    <color name="today">#533907</color>
+    <color name="now">#17100b</color>
+    <color name="later_ink">#b4c5cf</color>
+    <color name="week_ink">#d4eeb7</color>
+    <color name="today_ink">#ffe4a9</color>
+    <color name="now_ink">#f3e3c8</color>
+    <color name="accent">#ffc145</color>
+</resources>

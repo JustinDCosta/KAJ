@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:icon="@drawable/ic_shortcut"
+        android:shortcutId="add"
+        android:shortcutLongLabel="@string/add"
+        android:shortcutShortLabel="@string/add_short">
+        <intent
+            android:action="com.aldrenstudios.kaj.ADD"
+            android:targetClass="com.aldrenstudios.kaj.MainActivity"
+            android:targetPackage="com.aldrenstudios.kaj" />
+    </shortcut>
+</shortcuts>

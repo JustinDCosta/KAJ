@@ -1,0 +1,78 @@
+import groovy.json.JsonSlurper
+
+apply plugin: 'com.android.application'
+
+// 1.4.2 becomes 10402. Google Play needs a higher number for every upload.
+def version = new JsonSlurper().parse(file('../../package.json')).version
+def (major, minor, patch) = version.split(/\./)*.toInteger()
+
+// Created by scripts/android.mjs, ignored by Git
+def keys = new Properties()
+def keysFile = rootProject.file('keystore.properties')
+if (keysFile.exists()) keysFile.withInputStream { keys.load(it) }
+
+android {
+    namespace = "com.aldrenstudios.kaj"
+    compileSdk = rootProject.ext.compileSdkVersion
+    defaultConfig {
+        applicationId = "com.aldrenstudios.kaj"
+        minSdk = rootProject.ext.minSdkVersion
+        targetSdk = rootProject.ext.targetSdkVersion
+        versionCode = major * 10000 + minor * 100 + patch
+        versionName = version
+    }
+    androidResources {
+        // The app is only in English, so leave out the translations of the libraries
+        localeFilters += ["en"]
+        ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+    }
+    signingConfigs {
+        if (keysFile.exists()) {
+            upload {
+                storeFile = rootProject.file(keys.storeFile)
+                storePassword = keys.storePassword
+                keyAlias = keys.keyAlias
+                keyPassword = keys.storePassword
+            }
+        }
+    }
+    buildTypes {
+        debug {
+            // Used by `node scripts/android.mjs shrunk`
+            if (project.hasProperty('shrunk')) {
+                minifyEnabled = true
+                shrinkResources = true
+                proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            }
+        }
+        release {
+            minifyEnabled = true
+            shrinkResources = true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (keysFile.exists()) signingConfig = signingConfigs.upload
+        }
+    }
+    // Encrypted dependency list for Google
+    dependenciesInfo {
+        includeInApk = false
+    }
+    lint {
+        warningsAsErrors = false
+        checkReleaseBuilds = true
+    }
+}
+
+dependencies {
+    implementation project(':capacitor-android')
+    implementation "androidx.appcompat:appcompat:$rootProject.ext.androidxAppCompatVersion"
+    implementation "androidx.core:core-ktx:$rootProject.ext.androidxCoreVersion"
+    implementation "androidx.core:core-splashscreen:$rootProject.ext.coreSplashScreenVersion"
+    implementation "androidx.activity:activity:$rootProject.ext.androidxActivityVersion"
+    implementation "androidx.biometric:biometric:1.4.0"
+    implementation "androidx.credentials:credentials:1.6.0"
+    implementation "androidx.credentials:credentials-play-services-auth:1.6.0"
+    testImplementation "junit:junit:$rootProject.ext.junitVersion"
+    testImplementation "org.json:json:20250517"
+}
+
+apply from: 'capacitor.build.gradle'

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/land"
+    style="@style/WidgetLand"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/later"
+    android:orientation="vertical">
+
+    <include layout="@layout/widget_sky" />
+
+    <include layout="@layout/widget_week" />
+
+    <include layout="@layout/widget_today" />
+
+    <include layout="@layout/widget_now" />
+
+    <include layout="@layout/widget_add" />
+</LinearLayout>

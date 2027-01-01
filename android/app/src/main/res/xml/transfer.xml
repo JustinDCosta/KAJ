@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only the reminders are backed up, not the session token. Cloud backups need a screen lock. -->
+<data-extraction-rules>
+    <cloud-backup disableIfNoEncryptionCapabilities="true">
+        <include domain="root" path="app_webview/Default/IndexedDB" />
+    </cloud-backup>
+    <device-transfer>
+        <include domain="root" path="app_webview/Default/IndexedDB" />
+    </device-transfer>
+</data-extraction-rules>

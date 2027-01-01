@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/row"
+    android:layout_width="match_parent"
+    android:layout_height="0dp"
+    android:layout_weight="1"
+    android:background="@color/week">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="18dp">
+
+        <TextView
+            android:id="@+id/title"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:fontFamily="sans-serif"
+            android:maxLines="1"
+            android:text="@string/sample_week"
+            android:textColor="@color/week_ink"
+            android:textSize="15sp" />
+
+        <TextView
+            android:id="@+id/time"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:maxLines="1"
+            android:text="Fri"
+            android:textColor="@color/week_ink"
+            android:textSize="14sp" />
+
+        <ImageView
+            android:id="@+id/tick"
+            android:layout_width="52dp"
+            android:layout_height="match_parent"
+            android:paddingStart="13dp"
+            android:paddingEnd="15dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_tick"
+            android:tint="@color/week_ink" />
+    </LinearLayout>
+
+    <!-- Outline of the next band -->
+    <ImageView
+        android:id="@+id/ridge"
+        android:layout_width="match_parent"
+        android:layout_height="12dp"
+        android:layout_gravity="bottom"
+        android:importantForAccessibility="no"
+        android:scaleType="fitXY"
+        android:src="@drawable/ridge_today" />
+</FrameLayout>
